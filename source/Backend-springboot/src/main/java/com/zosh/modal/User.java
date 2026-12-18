@@ -60,7 +60,7 @@ public class User {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @Column(nullable = false)
+    @Column
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
