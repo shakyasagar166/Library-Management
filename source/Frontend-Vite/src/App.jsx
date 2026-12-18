@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -58,7 +58,7 @@ function App() {
   const isAdmin = userRole === "ROLE_ADMIN" || userRole === "ADMIN";
 
   // Show loading state while fetching user on initial load
-  if (auth.loading && !auth.user && localStorage.getItem("jwt")) {
+  if ((auth.loading || (!auth.user && !auth.error)) && localStorage.getItem("jwt")) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -83,6 +83,7 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/oauth2/callback" element={<OAuth2Callback />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </>
         )}
 
@@ -109,6 +110,7 @@ function App() {
                 </React.Suspense>
               }
             />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         )}
 
@@ -127,6 +129,7 @@ function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/notifications" element={<NotificationPage />} />
             <Route path="/payment-success/:subscriptionId" element={<PaymentSuccess />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         )}
       </Routes>
