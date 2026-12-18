@@ -75,11 +75,14 @@ const BookForm = ({
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
     setEditingBook(null);
     setUploadError(null);
+    setSubmitError(null);
   };
 
   const handleImageUpload = async (e) => {
@@ -141,18 +144,42 @@ const BookForm = ({
   };
 
   const handleSubmit = async () => {
+    setSubmitError(null);
+    setSubmitting(true);
     try {
+      const payload = {
+        ...formData,
+        isbn: formData.isbn?.trim(),
+        title: formData.title?.trim(),
+        author: formData.author?.trim(),
+        genreId: formData.genreId ? Number(formData.genreId) : null,
+        publisher: formData.publisher?.trim() || null,
+        publicationDate: formData.publicationDate || null,
+        language: formData.language?.trim() || null,
+        pages: formData.pages === "" || formData.pages == null ? null : Number(formData.pages),
+        description: formData.description?.trim() || null,
+        totalCopies: Number(formData.totalCopies),
+        availableCopies: Number(formData.availableCopies),
+        price: formData.price === "" || formData.price == null ? null : Number(formData.price),
+        coverImageUrl: formData.coverImageUrl?.trim() || null,
+      };
+
       if (editingBook) {
         await dispatch(
-          updateBook({ id: editingBook.id, bookData: formData })
+          updateBook({ id: editingBook.id, bookData: payload })
         ).unwrap();
       } else {
-        await dispatch(createBook(formData)).unwrap();
+        await dispatch(createBook(payload)).unwrap();
       }
       handleCloseDialog();
       //   loadBooks();
     } catch (error) {
       console.error("Error saving book:", error);
+      setSubmitError(
+        typeof error === "string" ? error : error?.message || "Failed to save book"
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -234,6 +261,7 @@ const BookForm = ({
               }
               required
               placeholder="978-3-16-148410-0"
+              helperText="Valid ISBN-10 or ISBN-13 (e.g. 978-3-16-148410-0)"
             />
           </Grid>
 
@@ -516,18 +544,26 @@ const BookForm = ({
           </Grid>
         </Grid>
       </DialogContent>
+      {submitError && (
+        <Box sx={{ px: 3, pt: 2 }}>
+          <Alert severity="error" onClose={() => setSubmitError(null)}>
+            {submitError}
+          </Alert>
+        </Box>
+      )}
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={handleCloseDialog} color="inherit">
+        <Button onClick={handleCloseDialog} color="inherit" disabled={submitting}>
           Cancel
         </Button>
         <Button
           onClick={handleSubmit}
           variant="contained"
+          disabled={submitting || uploading}
           sx={{
             background: "linear-gradient(45deg, #667eea 30%, #764ba2 90%)",
           }}
         >
-          {editingBook ? "Update" : "Create"}
+          {submitting ? "Saving..." : editingBook ? "Update" : "Create"}
         </Button>
       </DialogActions>
     </Dialog>

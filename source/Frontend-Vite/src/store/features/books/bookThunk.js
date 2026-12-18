@@ -4,6 +4,15 @@ import { getHeaders } from '../../../utils/getHeaders';
 
 const API_URL = '/api/books';
 
+const extractErrorMessage = (error, fallback) => {
+  const data = error.response?.data;
+  if (data?.errors && typeof data.errors === 'object') {
+    const details = Object.values(data.errors).filter(Boolean).join(', ');
+    if (details) return details;
+  }
+  return data?.message || fallback;
+};
+
 // ==================== CRUD OPERATIONS ====================
 
 /**
@@ -19,7 +28,7 @@ export const createBook = createAsyncThunk(
       });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create book');
+      return rejectWithValue(extractErrorMessage(error, 'Failed to create book'));
     }
   }
 );
@@ -94,7 +103,7 @@ export const updateBook = createAsyncThunk(
      
     } catch (error) {
       console.log("update book error -- ",error);
-      return rejectWithValue(error.response?.data?.message || 'Failed to update book');
+      return rejectWithValue(extractErrorMessage(error, 'Failed to update book'));
     }
   }
 );

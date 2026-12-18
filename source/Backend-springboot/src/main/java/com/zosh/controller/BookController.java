@@ -42,13 +42,9 @@ public class BookController {
      */
     @PostMapping
     public ResponseEntity<BookDTO> createBook(
-        @Valid @RequestBody BookDTO bookDTO) {
-        try {
-            BookDTO createdBook = bookService.createBook(bookDTO);
-            return new ResponseEntity<>(createdBook, HttpStatus.CREATED);
-        } catch (BookException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+        @Valid @RequestBody BookDTO bookDTO) throws BookException {
+        BookDTO createdBook = bookService.createBook(bookDTO);
+        return new ResponseEntity<>(createdBook, HttpStatus.CREATED);
     }
 
     /**
@@ -126,13 +122,9 @@ public class BookController {
     @PutMapping("/{id}")
     public ResponseEntity<BookDTO> updateBook(
             @PathVariable Long id,
-            @Valid @RequestBody BookDTO bookDTO) {
-        try {
-            BookDTO updatedBook = bookService.updateBook(id, bookDTO);
-            return ResponseEntity.ok(updatedBook);
-        } catch (BookException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+            @Valid @RequestBody BookDTO bookDTO) throws BookException {
+        BookDTO updatedBook = bookService.updateBook(id, bookDTO);
+        return ResponseEntity.ok(updatedBook);
     }
 
     /**
