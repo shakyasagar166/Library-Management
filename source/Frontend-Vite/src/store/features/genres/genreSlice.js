@@ -74,6 +74,9 @@ const genreSlice = createSlice({
       .addCase(createGenre.fulfilled, (state, action) => {
         state.actionLoading = false;
         state.genres.push(action.payload);
+        if (action.payload?.active !== false) {
+          state.activeGenres.push(action.payload);
+        }
       })
       .addCase(createGenre.rejected, (state, action) => {
         state.actionLoading = false;
@@ -88,6 +91,7 @@ const genreSlice = createSlice({
       .addCase(createGenresBulk.fulfilled, (state, action) => {
         state.actionLoading = false;
         state.genres.push(...action.payload);
+        state.activeGenres.push(...action.payload.filter(g => g?.active !== false));
       })
       .addCase(createGenresBulk.rejected, (state, action) => {
         state.actionLoading = false;
@@ -131,6 +135,7 @@ const genreSlice = createSlice({
       .addCase(fetchActiveGenres.fulfilled, (state, action) => {
         state.loading = false;
         state.genres = action.payload;
+        state.activeGenres = action.payload;
       })
       .addCase(fetchActiveGenres.rejected, (state, action) => {
         state.loading = false;
@@ -209,6 +214,10 @@ const genreSlice = createSlice({
         const index = state.genres.findIndex(g => g.id === action.payload.id);
         if (index !== -1) {
           state.genres[index] = action.payload;
+        }
+        const activeIndex = state.activeGenres.findIndex(g => g.id === action.payload.id);
+        if (activeIndex !== -1) {
+          state.activeGenres[activeIndex] = action.payload;
         }
         if (state.currentGenre?.id === action.payload.id) {
           state.currentGenre = action.payload;
