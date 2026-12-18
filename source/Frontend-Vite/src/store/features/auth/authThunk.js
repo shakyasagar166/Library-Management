@@ -1,6 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../../utils/api';
-import axios from 'axios';
 
 const API_URL = '/auth';
 
@@ -91,7 +90,7 @@ export const getUsersList = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       
-      const response = await axios.get('http://localhost:5000/users/list');
+      const response = await api.get('/users/list');
       console.log("users list", response.data)
       return response.data;
     } catch (error) {

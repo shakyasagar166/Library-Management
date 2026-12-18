@@ -17,6 +17,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import { fetchCurrentUser, login } from '../store/features/auth/authThunk';
+import { API_BASE_URL } from '../utils/api';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -276,8 +277,7 @@ const Login = () => {
                 variant="outlined"
                 disabled={loading}
                 onClick={() => {
-                  window.location.href = 
-                  'http://localhost:5000/oauth2/authorization/google';
+                  window.location.href = `${API_BASE_URL}/oauth2/authorization/google`;
                 }}
                 sx={{
                   py: 1.5,

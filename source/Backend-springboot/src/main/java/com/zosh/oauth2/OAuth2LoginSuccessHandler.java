@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
@@ -21,6 +22,9 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
     @Autowired
     private JwtProvider jwtProvider;
+
+    @Value("${app.oauth2.redirect-uri:http://localhost:5173/oauth2/callback}")
+    private String oauth2RedirectUri;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -54,9 +58,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
     protected String determineTargetUrl(String token, User user) {
         // Redirect to frontend with token as query parameter
         // Frontend will extract the token and store it
-        String frontendUrl = "http://localhost:5173/oauth2/callback";
-
-        return UriComponentsBuilder.fromUriString(frontendUrl)
+        return UriComponentsBuilder.fromUriString(oauth2RedirectUri)
                 .queryParam("token", token)
                 .queryParam("email", user.getEmail())
                 .queryParam("fullName", user.getFullName())
